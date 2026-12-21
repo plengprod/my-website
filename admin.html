@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>my website • admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Prompt:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<style>
+:root{--a:#ec6a9c;--s:#fff0f6;--l:#f1dbe4}[data-c=blue]{--a:#3f8fd8;--s:#eef6ff;--l:#d6e6f5}[data-c=violet]{--a:#8b6bd6;--s:#f5f1ff;--l:#e3dbf6}[data-c=matcha]{--a:#6f9a4d;--s:#f2f8ec;--l:#dde9d0}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#3d3440;font:14px Prompt,sans-serif}
+.w{max-width:1140px;margin:auto;padding:16px}header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.logo{font:600 20px Fredoka,Prompt;color:var(--a);border:1.5px solid var(--a);border-radius:99px;padding:5px 16px;background:var(--s);transform:rotate(-2deg);margin-right:auto}
+.dot{width:24px;height:24px;border-radius:50%;border:1px solid var(--l);padding:0}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--l);border-radius:12px;padding:8px 11px;background:#fff}
+button{cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center}.p,.on{background:var(--a)!important;border-color:var(--a)!important;color:#fff}
+svg{width:17px;height:17px}input:not([type=checkbox]),select,textarea{width:100%}
+section{border:1px solid var(--l);border-radius:18px;padding:14px;margin-bottom:14px}h2{font-size:15px;margin:0 0 10px;color:var(--a)}
+.f{display:grid;gap:8px}.r{display:flex;gap:6px;flex-wrap:wrap}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;padding:0}#stats div{background:var(--s);border-radius:16px;padding:12px}#stats b{display:block;font-size:24px;color:var(--a)}
+table{width:100%;border-collapse:collapse;margin-top:8px}td{border-top:1px solid var(--l);padding:8px 4px;vertical-align:top}small{display:block;opacity:.65}
+label.sw{display:flex;justify-content:space-between;align-items:center}.sw input{width:20px;height:20px;accent-color:var(--a)}
+#ctl,nav,.ctl #main{display:none}.ctl #ctl{display:block}
+#login{max-width:340px;margin:15vh auto;padding:16px}dialog{border:1px solid var(--l);border-radius:18px;width:min(340px,92vw)}[hidden]{display:none!important}
+@media(min-width:1024px){#main{display:grid;grid-template-columns:380px minmax(0,1fr);gap:14px;align-items:start}}
+@media(max-width:767px){body{padding-bottom:76px}#ctlb{display:none}
+table,tbody,tr,td{display:block}tr{border:1px solid var(--l);border-radius:16px;padding:8px;margin-bottom:8px}td{border:0;padding:4px}td button{padding:10px 13px}
+#main,#main #ctl,#main~#ctl{display:block}#app [data-t]{display:none}[data-v=s] [data-t=s],[data-v=k] [data-t=k],[data-v=c] [data-t=c]{display:block!important}[data-v=s] #stats{display:grid!important}
+nav{display:grid;grid-template-columns:1fr 1fr 1fr;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--l);padding:6px;gap:4px}nav button{flex-direction:column;border:0;font-size:11px}}
+</style></head><body data-v="s">
+<form id="login" class="f"><span class="logo">my website • admin</span><input id="em" type="email" placeholder="อีเมลแอดมิน" required><input id="pw" type="password" placeholder="รหัสผ่าน" required><button class="p">เข้าสู่ระบบ</button><small id="err"></small></form>
+<div id="app" class="w" hidden>
+<header><span class="logo">my website • admin</span><span id="dots" class="r"></span><button id="ctlb"><i data-lucide="sliders-horizontal"></i>ควบคุมระบบ & แจกเทมเพลต</button><button id="out" title="ออกจากระบบ"><i data-lucide="log-out"></i></button></header>
+<div id="main"><div>
+<section id="stats" data-t="s"></section>
+<section data-t="s" class="f"><h2>สุ่มรหัสใหม่</h2><select id="exp"><option value="0">ตลอดชีพ</option><option value="7">7 วัน</option><option value="30">30 วัน</option></select><div class="r"><button class="p" data-gen="1">1 รหัส</button><button data-gen="10">10 รหัส</button><button data-gen="20">20 รหัส</button></div><div class="r"><input id="own" placeholder="หรือพิมพ์รหัสเอง (เช่น รหัสเดิม)"><button id="addown">เพิ่มรหัสนี้</button></div></section>
+<section data-t="c" class="f"><h2>ประกาศถึงลูกค้าทุกคน</h2><textarea id="cast" rows="2"></textarea><label class="sw">เปิดแสดงประกาศ<input type="checkbox" id="caston"></label><button class="p" id="castsave"><i data-lucide="send"></i>บันทึกประกาศ</button></section>
+<section data-t="c" class="f"><h2>ข้อความส่งลูกค้า</h2><textarea id="msg" rows="4"></textarea><small>ใช้ {name} {code} {link} {exp}</small><input id="site" placeholder="ลิงก์หน้า index.html"><button id="msgsave">บันทึกเทมเพลตข้อความ</button></section>
+</div>
+<section data-t="k"><h2>รหัสและลูกค้า</h2><div class="f"><input id="q" placeholder="ค้นหาชื่อลูกค้า หรือรหัส"><div class="r" id="filt"></div></div><table><tbody id="rows"></tbody></table></section>
+</div>
+<div id="ctl" data-t="c"><section class="f"><h2>สวิตช์ฟีเจอร์ออนไลน์</h2><div id="flags" class="f"></div></section>
+<section class="f"><h2>แจกเทมเพลตใหม่</h2><input id="tn" placeholder="ชื่อเทมเพลต"><input id="tc" placeholder="หมวดหมู่"><input id="tf" type="file" accept=".json"><button class="p" id="tup"><i data-lucide="upload-cloud"></i>อัปโหลดขึ้นคลาวด์</button><div id="tpls" class="f"></div></section></div>
+</div>
+<nav hidden><button data-tab="s" class="on"><i data-lucide="bar-chart-3"></i>สถิติ & สุ่มรหัส</button><button data-tab="k"><i data-lucide="key-round"></i>รายชื่อรหัส</button><button data-tab="c"><i data-lucide="settings"></i>ตั้งค่า & ประกาศ</button></nav>
+<dialog id="dlg"><form method="dialog" class="f"><b id="dh"></b><input id="dn" placeholder="ชื่อลูกค้า / ช่องทางติดต่อ"><input id="dp" type="number" min="0" placeholder="ราคาที่ขาย (บาท)"><select id="de"><option value="">คงวันหมดอายุเดิม</option><option value="0">ตลอดชีพ</option><option value="7">7 วันจากนี้</option><option value="30">30 วันจากนี้</option></select><button class="p" value="ok">บันทึก</button><button value="no" formnovalidate>ยกเลิก</button></form></dialog>
+<script>
+/* ===== วาง firebaseConfig ของคุณตรงนี้ (admin.html) ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyBMRHVH56JT22qjm-uf1AgYojUCvlKE9sU",
+  authDomain: "mywebsite-18142.firebaseapp.com",
+  databaseURL: "https://mywebsite-18142-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "mywebsite-18142",
+  storageBucket: "mywebsite-18142.firebasestorage.app",
+  messagingSenderId: "287515202946",
+  appId: "1:287515202946:web:ca4baef3d503cb7228ab9b",
+  measurementId: "G-6RGLR083DM"
+};
+/* ======================================================== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ic=()=>window.lucide&&lucide.createIcons();
+let db,K={},P={},filter='all',exportsN=0,off=0,M='สวัสดีค่ะคุณ {name}\nลิงก์: {link}\nรหัสเข้าใช้: {code}\nหมดอายุ: {exp}';
+const now=()=>Date.now()+off,until=d=>+d?now()+d*864e5:0,devs=k=>Object.values(k.devices||{}).filter(Boolean).length,
+state=k=>k.status=='banned'?'ban':(k.name||+k.price||devs(k))?'used':k.exp&&k.exp<now()?'expired':'free',expTx=k=>k.exp?new Date(k.exp).toLocaleDateString('th-TH'):'ตลอดชีพ';
+const run=p=>p.then(()=>true,e=>alert('ไม่สำเร็จ: '+e.message));
+function draw(){const a=Object.values(K);
+$('#stats').innerHTML=[['ยอดรายได้รวม (บาท)',a.reduce((s,k)=>s+(+k.price||0),0).toLocaleString()],['ขาย/ใช้แล้ว',a.filter(k=>k.name||+k.price||devs(k)).length],['คงเหลือพร้อมขาย',a.filter(k=>state(k)=='free').length],['ครั้งที่สร้างลิงก์/ส่งออก',exportsN]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
+$('#filt').innerHTML=[['all','ทั้งหมด'],['free','พร้อมขาย'],['used','ใช้แล้ว'],['ban','ระงับสิทธิ์']].map(([v,n])=>`<button data-f="${v}" class="${filter==v?'on':''}">${n}</button>`).join('');
+const q=$('#q').value.toLowerCase();
+$('#rows').innerHTML=Object.entries(K).filter(([c,k])=>(filter=='all'||state(k)==filter)&&(c+' '+(k.name||'')).toLowerCase().includes(q)).sort((x,y)=>y[1].at-x[1].at).map(([c,k])=>`<tr data-k="${esc(c)}"><td><b>${esc(c)}</b><small>${{free:'พร้อมขาย',used:'ใช้แล้ว',ban:'ระงับสิทธิ์',expired:'หมดอายุ'}[state(k)]} · ${expTx(k)}</small></td><td>${esc(k.name||'-')}<small>${+k.price||0} บาท</small></td><td><div class="r"><button data-a="copy" class="p" title="คัดลอกข้อความ"><i data-lucide="copy"></i></button><button data-a="edit" title="แก้ข้อมูลลูกค้า"><i data-lucide="pencil"></i></button><button data-a="ban" title="ระงับ/คืนสิทธิ์"><i data-lucide="${k.status=='banned'?'unlock':'ban'}"></i></button><button data-a="reset" title="ล้างเครื่อง"><i data-lucide="smartphone"></i>รีเซ็ตเครื่อง (${devs(k)}/2)</button></div></td></tr>`).join('')||'<tr><td>ยังไม่มีรหัสในรายการนี้</td></tr>';
+const F=P.flags||{};$('#flags').innerHTML=[['receipt','โหมดออกใบเสร็จ'],['qr','โหมดสร้าง QR รับเงิน'],['appplan','บล็อกการ์ดแอปพรีเมียมตัดสต็อก'],['maint','ปิดปรับปรุงระบบชั่วคราว']].map(([i,n])=>`<label class="sw">${n}<input type="checkbox" data-flag="${i}" ${(i=='maint'?F[i]:F[i]!==false)?'checked':''}></label>`).join('');
+$('#tpls').innerHTML=Object.entries(P.tpl||{}).map(([i,t])=>`<div class="r" data-id="${i}"><span style="margin-right:auto">${esc(t.name)}<small>${esc(t.cat)}</small></span><button data-a="view" title="ดูตัวอย่าง"><i data-lucide="eye"></i></button><button data-a="del" title="ลบ"><i data-lucide="trash-2"></i></button></div>`).join('');ic()}
+async function make(code,days){const r=await db.ref('mwsa/keys/'+code).transaction(v=>v?undefined:{status:'active',exp:until(days),at:now(),price:0},undefined,false);return r.committed}
+async function gen(n){const W=['MOMO','PEACH','MOCHI','BUNNY','LATTE','CLOUD','BERRY','PUDDING'],rnd=m=>crypto.getRandomValues(new Uint32Array(1))[0]%m;
+for(let done=0,t=0;done<n&&t<n*9;t++){const d=5+rnd(2),c=W[rnd(W.length)]+'-'+String(rnd(10**d)).padStart(d,'0');if(!K[c]&&await make(c,$('#exp').value))done++}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.gen){b.disabled=true;await run(gen(+d.gen));b.disabled=false}
+if(d.f){filter=d.f;draw()}
+if(d.tab){document.body.dataset.v=d.tab;$$('nav button').forEach(x=>x.classList.toggle('on',x==b))}
+const tr=b.closest('[data-k]'),tp=b.closest('[data-id]');
+if(tr){const c=tr.dataset.k,k=K[c],ref=db.ref('mwsa/keys/'+c);
+ if(d.a=='copy'){const u=new URL($('#site').value||'index.html',location.href);u.searchParams.set('key',c);const v={name:k.name||'ลูกค้า',code:c,link:u.href,exp:expTx(k)},t=$('#msg').value.replace(/\{(name|code|link|exp)\}/g,(_,x)=>v[x]);navigator.clipboard.writeText(t).then(()=>alert('คัดลอกแล้ว'),()=>prompt('คัดลอกข้อความนี้',t))}
+ if(d.a=='ban')run(ref.update({status:k.status=='banned'?'active':'banned'}));
+ if(d.a=='reset'&&confirm('ล้างเครื่องของรหัส '+c+' ?'))run(ref.child('devices').remove());
+ if(d.a=='edit'){const g=$('#dlg');$('#dh').textContent=c;$('#dn').value=k.name||'';$('#dp').value=k.price||'';$('#de').value='';g.returnValue='';g.onclose=()=>{if(g.returnValue!='ok')return;const u={name:$('#dn').value.trim(),price:Math.max(0,+$('#dp').value||0)};if($('#de').value)u.exp=until($('#de').value);run(ref.update(u))};g.showModal()}}
+if(tp){if(d.a=='view'){const u=new URL($('#site').value||'index.html',location.href);u.searchParams.set('pv',tp.dataset.id);open(u.href)}
+ if(d.a=='del'&&confirm('ลบเทมเพลตนี้?'))run(db.ref('mwsa/pub/tpl/'+tp.dataset.id).remove())}});
+$('#addown').onclick=async()=>{const c=$('#own').value.toUpperCase().replace(/[.#$\[\]\/\s]/g,'');if(!c)return;if(await run(make(c,$('#exp').value).then(ok=>{if(!ok)throw Error('รหัสนี้มีอยู่แล้ว')})))$('#own').value=''};
+$('#q').oninput=draw;
+$('#castsave').onclick=()=>run(db.ref('mwsa/pub/cast').set({on:$('#caston').checked,text:$('#cast').value.trim()})).then(ok=>ok&&alert('บันทึกแล้ว'));
+$('#msgsave').onclick=()=>run(db.ref('mwsa/adm').set({msg:$('#msg').value,site:$('#site').value.trim()})).then(ok=>ok&&alert('บันทึกแล้ว'));
+$('#flags').onchange=e=>run(db.ref('mwsa/pub/flags/'+e.target.dataset.flag).set(e.target.checked));
+$('#tup').onclick=async()=>{try{const name=$('#tn').value.trim(),f=$('#tf').files[0];if(!name||!f)throw Error('ใส่ชื่อและเลือกไฟล์');const s=await f.text(),j=JSON.parse(s);if(!j.t||!j.pages?.length)throw Error('ไม่ใช่ไฟล์โปรเจกต์จากเว็บนี้');await db.ref('mwsa/pub/tpl').push({name,cat:$('#tc').value.trim()||'ทั่วไป',data:s});$('#tn').value=$('#tf').value='';alert('อัปโหลดแล้ว')}catch(e){alert(e.message)}};
+$('#ctlb').onclick=e=>e.currentTarget.classList.toggle('on',document.body.classList.toggle('ctl'));
+const theme=c=>{document.documentElement.dataset.c=c;try{localStorage.setItem('adm-c',c)}catch(e){}};
+$('#dots').innerHTML=[['pink','#ec6a9c','ชมพู'],['blue','#3f8fd8','ฟ้า'],['violet','#8b6bd6','ม่วง'],['matcha','#6f9a4d','มัทฉะ']].map(x=>`<button class="dot" data-c="${x[0]}" style="background:${x[1]}" title="${x[2]}"></button>`).join('');
+$('#dots').onclick=e=>e.target.dataset.c&&theme(e.target.dataset.c);try{theme(localStorage.getItem('adm-c')||'pink')}catch(e){}
+if(firebaseConfig.databaseURL.startsWith('YOUR'))$('#err').textContent='ยังไม่ได้ใส่ firebaseConfig ในไฟล์ admin.html';else{
+firebase.initializeApp(firebaseConfig);db=firebase.database();const au=firebase.auth();
+$('#login').onsubmit=e=>{e.preventDefault();au.signInWithEmailAndPassword($('#em').value,$('#pw').value).catch(x=>$('#err').textContent=x.message)};
+$('#out').onclick=()=>au.signOut().then(()=>location.reload());
+au.onAuthStateChanged(u=>{if(!u)return;$('#login').hidden=true;$('#app').hidden=$('nav').hidden=false;
+const on=(p,f)=>db.ref(p).on('value',s=>{f(s.val());draw()},e=>alert('อ่านข้อมูลไม่ได้ ตรวจ Rules และ UID: '+e.message));
+db.ref('.info/serverTimeOffset').on('value',s=>off=s.val()||0);
+on('mwsa/keys',v=>K=v||{});on('mwsa/exports',v=>exportsN=v||0);on('mwsa/pub',v=>{const first=!P.cast;P=v||{};if(first&&P.cast){$('#cast').value=P.cast.text;$('#caston').checked=P.cast.on}});
+$('#msg').value=M;db.ref('mwsa/adm').once('value').then(s=>{const v=s.val()||{};$('#msg').value=v.msg||M;$('#site').value=v.site||new URL('index.html',location.href).href})})}
+ic();
+</script></body></html>
